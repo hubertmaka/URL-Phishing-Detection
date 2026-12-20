@@ -1,64 +1,69 @@
-# Artificial Intelligence Model Recognizing Potential Phishing Based on Hyperlink Syntax Analysis
+# URL Phishing Detection
 
-**Author:** Hubert MĄKA  
-**Year:** 3rd  
-**University:** AGH University of Krakow  
-**Faculty:** Faculty of IEiT  
-**Club:** Telephoners Research Club  
+A machine learning model that decides whether a link is phishing from the syntax of the URL alone,
+without opening the page. It comes with a small Flask app for checking links by hand.
 
-## Abstract
+**Stack:** Python 3.10 · scikit-learn · TensorFlow · pandas · Flask
 
-The aim of this project is to create and train an artificial intelligence model using supervised learning. The purpose is to analyze hyperlinks to detect whether they are potential attack vectors related to phishing attempts. These attacks persuade victims to trust fake entities and navigate to malicious websites created to harvest sensitive data.
+## Results
 
-## Methodology
+Best model: Random Forest, evaluated on 9,906 held-out URLs.
 
-### Data
+| Metric | Legitimate | Phishing |
+|---|---:|---:|
+| Precision | 0.892 | 0.937 |
+| Recall | 0.942 | 0.884 |
+| F1 | 0.916 | 0.910 |
 
-The model will be trained using publicly available labeled datasets containing hyperlinks in text form, along with information about them. The data will be analyzed and processed accordingly before being fed into the model.
+Overall accuracy is **0.913** and ROC AUC is **0.974**.
 
-### Tools and Libraries
+I compared it with KNN, Gradient Boosting, Extra Trees, Logistic Regression, SVM, Naive Bayes and neural networks.
+All experiments are in [`data_visualization_and_traing_models.ipynb`](data_visualization_and_traing_models.ipynb).
 
-The following tools and libraries will be used:
+## How it works
 
-- **TensorFlow:** For building and training neural network models.
-- **Scikit-learn:** For implementing classical machine learning algorithms.
-- **Pandas, Numpy, Matplotlib:** For data analysis and visualization.
+1. Public datasets of labelled phishing and legitimate URLs are cleaned and merged.
+2. [`feature_extraction/`](feature_extraction/) turns each URL into lexical features.
+3. The classifiers are trained and compared on a 60/20/20 train, validation and test split.
+4. The Flask app in [`web_gui/`](web_gui/) loads the saved Random Forest and classifies the submitted link.
 
-### Implementation
+## Run it
 
-Various neural network architectures and machine learning algorithms will be tested to solve the binary classification problem. The data will be prepared and cleaned using Pandas, Matplotlib, and Numpy libraries. The potential models will be implemented using TensorFlow for neural networks and Scikit-learn for classical classification algorithms.
+The pinned dependencies need Python 3.10.
 
-### Visualization
+```bash
+git clone https://github.com/hubertmaka/URL-Phishing-Detection.git
+cd URL-Phishing-Detection
+python3.10 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements_app.txt
 
-The Matplotlib library will enable graphical visualization of the results obtained and the process of learning the models.
+cd web_gui
+PYTHONPATH=.. python app.py
+```
 
-## Output
+Then open <http://127.0.0.1:9999>. To retrain the models, install `requirements.txt` and use the notebooks.
 
-The final product will be a model (function) that takes a hyperlink as input and returns the probability of the link being potentially dangerous. The model with the best result obtained during testing will be selected.
+## Screenshots
 
-## Supervision
+![Web app screenshot 1](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/37ba872c-1265-46b6-bc7f-5dc3a7869b91)
+![Web app screenshot 2](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/78381f0b-f3e1-4e9b-96fc-fd719760f1e7)
+![Web app screenshot 3](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/bf33001e-d43e-4fd5-affe-f19ee6352dcd)
+![Web app screenshot 4](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/82505566-d44f-483f-9f8d-ad501e9aa2a9)
+![Web app screenshot 5](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/54226b0c-0735-4d15-8e4c-8cfe3bf259c9)
 
-**Scientific Supervisor:** Dr hab. inż. Marek Natkaniec
+## Limitations
 
-<br />
+- The model sees only the URL text, so it can miss phishing hosted on a trusted domain.
+- The training data dates from 2024, and phishing patterns change over time.
+- The app runs in Flask debug mode. Use it locally only.
 
-## How To Run:
-- Clone repository with `git clone` command
-- Enter to cloned repo directory: `cd ./URL-Phishing-Detection`
-- Create virtual environment to install Python dependencies: `python3 -m venv .venv`
-- Actiavte venv:
-  1. On Linux/MacOS: `source ./.venv/bin/activate`
-  2. On Windows: `.\.venv\Scripts\activate`
-- Install dependencies: `pip install -r requirements.txt`
-- Run Web GUI: `python3 ./web_guit/app.py`
-- Enter the localhost: `http://127:0.0.1:9999`
-- Or run any other Jupyer Notebook to train models or analize data on your own
+## Background
 
-<br />
+I built this in 2024 as a third-year student in the Telephoners Research Club at AGH University of Krakow,
+supervised by Dr hab. inż. Marek Natkaniec. The repository includes the full paper
+in English and Polish, and the conference slides.
 
-## Working app presentation
-![441347534_330490819802526_5848509598242305276_n](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/37ba872c-1265-46b6-bc7f-5dc3a7869b91)
-![441356193_318090451159841_1300915513481240175_n](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/78381f0b-f3e1-4e9b-96fc-fd719760f1e7)
-![438154397_3670438616562946_2596983184235359901_n](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/bf33001e-d43e-4fd5-affe-f19ee6352dcd)
-![438137466_1250845749282134_4393840316458161091_n](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/82505566-d44f-483f-9f8d-ad501e9aa2a9)
-![441330990_983954659939323_3844051740745810224_n](https://github.com/hubertmaka/URL-Phishing-Detection/assets/121463460/54226b0c-0735-4d15-8e4c-8cfe3bf259c9)
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
